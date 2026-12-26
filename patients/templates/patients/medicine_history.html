@@ -1,0 +1,63 @@
+{% extends 'patients/base.html' %}
+{% block title %}Medicine History | MedOnT{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Medicine Intake History</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Complete record of your past medicine status updates</p>
+        </div>
+        <a href="{% url 'dashboard' %}" class="text-xs font-bold text-blue-600 hover:underline">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full text-left text-xs border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-semibold">
+                    <th class="py-3.5 px-6">Medicine</th>
+                    <th class="py-3.5 px-6">Dosage</th>
+                    <th class="py-3.5 px-6">Scheduled Date</th>
+                    <th class="py-3.5 px-6">Scheduled Time</th>
+                    <th class="py-3.5 px-6">Status</th>
+                    <th class="py-3.5 px-6">Recorded At</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for log in history %}
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="py-3.5 px-6 font-bold text-slate-900">{{ log.schedule.medicine_record.medicine.name }}</td>
+                    <td class="py-3.5 px-6 text-slate-600">{{ log.schedule.medicine_record.dosage }}</td>
+                    <td class="py-3.5 px-6 text-slate-600">{{ log.scheduled_date|date:"d M Y" }}</td>
+                    <td class="py-3.5 px-6 text-slate-600">{{ log.schedule.intake_time|time:"h:i A" }}</td>
+                    <td class="py-3.5 px-6">
+                        {% if log.status == 'taken' %}
+                        <span class="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md font-semibold">
+                            ✓ Taken
+                        </span>
+                        {% elif log.status == 'skipped' %}
+                        <span class="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-md font-semibold">
+                            Skipped
+                        </span>
+                        {% else %}
+                        <span class="px-2 py-0.5 bg-amber-50 text-amber-700 border border-amber-200 rounded-md font-semibold">
+                            Pending
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td class="py-3.5 px-6 text-slate-500">
+                        {{ log.taken_at|date:"d M Y, h:i A"|default:"-" }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="py-12 text-center text-slate-400">
+                        No previous intake history recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

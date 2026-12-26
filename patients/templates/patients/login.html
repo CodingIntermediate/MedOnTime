@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedOnT | Patient Portal Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .tab-indicator { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .form-slider { transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 sm:p-6 antialiased text-slate-800">
+
+<div class="w-full max-w-md bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/50 overflow-hidden">
+    
+    <!-- Header & Brand -->
+    <div class="p-6 pb-4 text-center border-b border-slate-100 bg-gradient-to-b from-blue-50/40 to-white">
+        <div class="inline-flex w-12 h-12 rounded-2xl bg-blue-600 items-center justify-center text-white text-2xl font-bold mb-2 shadow-md shadow-blue-200">
+            +
+        </div>
+        <h1 class="text-xl font-bold tracking-tight text-slate-900">MedOnT</h1>
+        <p class="text-xs text-slate-500">Your Personal Health & Medicine Companion</p>
+
+        <!-- Tab Switcher -->
+        <div class="mt-5 p-1 bg-slate-100 rounded-xl relative flex items-center">
+            <div id="tabIndicator" class="tab-indicator absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] bg-white rounded-lg shadow-sm"></div>
+            
+            <button type="button" onclick="switchTab('login')" id="loginTabBtn" class="flex-1 py-2 text-xs font-bold text-blue-600 relative z-10 transition-colors">
+                Sign In
+            </button>
+            <button type="button" onclick="switchTab('register')" id="registerTabBtn" class="flex-1 py-2 text-xs font-bold text-slate-500 relative z-10 transition-colors">
+                Create Account
+            </button>
+        </div>
+    </div>
+
+    <!-- Sliding Forms Viewport -->
+    <div class="overflow-hidden">
+        <div id="formSlider" class="form-slider flex w-[200%]">
+            
+            <!-- PANEL 1: LOGIN -->
+            <div class="w-1/2 p-6 sm:p-8 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Welcome Back</h2>
+                    <p class="text-xs text-slate-500">Log in to view today's medicine schedule</p>
+                </div>
+
+                {% if error %}
+                <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 flex items-center gap-2">
+                    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+                    <span>{{ error }}</span>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'login' %}" class="space-y-4">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Username</label>
+                        <input type="text" name="username" required placeholder="Enter your username" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                        <input type="password" name="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-200 text-sm transition-all active:scale-[0.98]">
+                        Log In
+                    </button>
+                </form>
+
+                <div class="pt-2 text-center text-xs text-slate-500">
+                    Need an account? <button type="button" onclick="switchTab('register')" class="text-blue-600 font-semibold hover:underline">Register here</button>
+                </div>
+            </div>
+
+            <!-- PANEL 2: REGISTER -->
+            <div class="w-1/2 p-6 sm:p-8 space-y-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">Create Patient Account</h2>
+                    <p class="text-xs text-slate-500">Link with your pharmacy prescriptions by phone</p>
+                </div>
+
+                <form method="POST" action="{% url 'register' %}" class="space-y-3">
+                    {% csrf_token %}
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Full Name</label>
+                        <input type="text" name="full_name" required placeholder="e.g. Pranav Kumar" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Username</label>
+                        <input type="text" name="username" required placeholder="Choose username" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Mobile Number (10 Digits)</label>
+                        <input type="text" name="phone" maxlength="10" required placeholder="e.g. 9447068573" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all font-medium">
+                        <span class="text-[10px] text-slate-400">Must match the number given to the pharmacy</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Password</label>
+                            <input type="password" name="password" required placeholder="••••••" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">Confirm</label>
+                            <input type="password" name="confirm_password" required placeholder="••••••" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-200 text-sm transition-all active:scale-[0.98] mt-2">
+                        Register Account
+                    </button>
+                </form>
+
+                <div class="pt-1 text-center text-xs text-slate-500">
+                    Already registered? <button type="button" onclick="switchTab('login')" class="text-blue-600 font-semibold hover:underline">Sign in</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    lucide.createIcons();
+    const formSlider = document.getElementById('formSlider');
+    const tabIndicator = document.getElementById('tabIndicator');
+    const loginTabBtn = document.getElementById('loginTabBtn');
+    const registerTabBtn = document.getElementById('registerTabBtn');
+
+    function switchTab(tab) {
+        if (tab === 'register') {
+            formSlider.style.transform = 'translateX(-50%)';
+            tabIndicator.style.transform = 'translateX(100%)';
+            registerTabBtn.classList.add('text-blue-600');
+            registerTabBtn.classList.remove('text-slate-500');
+            loginTabBtn.classList.remove('text-blue-600');
+            loginTabBtn.classList.add('text-slate-500');
+        } else {
+            formSlider.style.transform = 'translateX(0%)';
+            tabIndicator.style.transform = 'translateX(0%)';
+            loginTabBtn.classList.add('text-blue-600');
+            loginTabBtn.classList.remove('text-blue-600', 'text-slate-500');
+            loginTabBtn.classList.add('text-blue-600');
+            registerTabBtn.classList.remove('text-blue-600');
+            registerTabBtn.classList.add('text-slate-500');
+        }
+    }
+
+    // Default to Login on this page
+    switchTab('login');
+</script>
+</body>
+</html>

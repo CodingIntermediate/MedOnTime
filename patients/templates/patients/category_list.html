@@ -1,0 +1,33 @@
+{% extends 'patients/base.html' %}
+{% block title %}My Categories | MedOnT{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Health Problem Categories</h1>
+        <p class="text-xs text-slate-500 mt-1">Easily find your medicines grouped by your condition or symptom</p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
+        {% for category in categories %}
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4">
+            <div>
+                <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-lg mb-3">
+                    ❤️
+                </div>
+                <h3 class="text-base font-bold text-slate-900">{{ category.name }}</h3>
+                <p class="text-xs text-slate-500 mt-1">{{ category.description|default:"Medicines prescribed for this specific health condition." }}</p>
+            </div>
+
+            <a href="{% url 'category_details' category.id %}" class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-600 hover:text-blue-700">
+                View Category Medicines &rarr;
+            </a>
+        </div>
+        {% empty %}
+        <div class="col-span-full py-12 text-center text-xs text-slate-400 bg-white border border-slate-200 rounded-2xl">
+            No categories available yet. Medicines added by your pharmacy will appear here.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

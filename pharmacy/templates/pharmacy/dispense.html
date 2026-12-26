@@ -1,0 +1,251 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}User Management Desk - MedOnT{% endblock %}
+
+{% block content %}
+<div class="p-8 max-w-7xl mx-auto w-full space-y-8">
+    
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">User Management Desk</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Quick medicine intake entry for visiting patients</p>
+        </div>
+        <div class="text-xs font-medium text-slate-500 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm">
+            Today: <span class="text-slate-800 font-semibold">{{ today|date:"d-M-Y" }}</span>
+        </div>
+    </div>
+
+    <!-- Main Card -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <form method="POST" id="dispenseForm" class="p-6 space-y-6">
+            {% csrf_token %}
+
+            <!-- Top Inputs: Patient & Doctor Info -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 bg-slate-50 p-5 rounded-xl border border-slate-200/60">
+                <!-- Patient Phone -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="phone" class="w-3.5 h-3.5 text-blue-600"></i>
+                        Patient Contact *
+                    </label>
+                    <input type="text" id="patientPhone" name="patient_phone" required placeholder="Enter Mobile Number" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all font-medium">
+                    <span id="lookupStatus" class="text-[11px] text-blue-600 mt-1 block h-4"></span>
+                </div>
+
+                <!-- Patient Name -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="user" class="w-3.5 h-3.5 text-slate-500"></i>
+                        Patient Name (Optional)
+                    </label>
+                    <input type="text" id="patientName" name="patient_name" placeholder="Patient's full name" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all">
+                </div>
+
+                <!-- Consultant / Doctor -->
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
+                        <i data-lucide="stethoscope" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        Consultant Doctor
+                    </label>
+                    <input type="text" list="doctorList" name="doctor_name" placeholder="e.g. Dr. Rahul" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm transition-all">
+                    <datalist id="doctorList">
+                        {% for doc in doctors %}
+                        <option value="{{ doc.name }}">
+                        {% endfor %}
+                    </datalist>
+                </div>
+            </div>
+
+            <!-- Medicine Details Grid -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-sm font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+                        <i data-lucide="pill" class="w-4 h-4 text-blue-600"></i>
+                        Add Medicine Details
+                    </h3>
+                    <button type="button" onclick="addRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 rounded-lg text-xs font-semibold transition-all">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Row
+                    </button>
+                </div>
+
+                <div class="border border-slate-200 rounded-xl overflow-x-auto">
+                    <table class="w-full text-left text-sm border-collapse" id="medicineTable">
+                        <thead>
+                            <tr class="bg-slate-100/70 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                                <th class="py-3 px-4 w-12 text-center">Sl.No</th>
+                                <th class="py-3 px-4 min-w-[180px]">Medicine</th>
+                                <th class="py-3 px-4 min-w-[130px]">Quantity / Dose</th>
+                                <th class="py-3 px-4 min-w-[150px]">Time / Freq</th>
+                                <th class="py-3 px-4 min-w-[130px]">Period</th>
+                                <th class="py-3 px-4 min-w-[150px]">Usage (Problem)</th>
+                                <th class="py-3 px-4 w-12 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="medicineTableBody" class="divide-y divide-slate-100">
+                            <!-- Row 1 -->
+                            <tr class="hover:bg-slate-50/50 transition-colors">
+                                <td class="py-3 px-4 text-center font-semibold text-slate-500 row-idx">1</td>
+                                <td class="py-2 px-3">
+                                    <input type="text" name="medicine_name[]" required placeholder="e.g. Paracetamol" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </td>
+                                <td class="py-2 px-3">
+                                    <input type="text" name="quantity[]" placeholder="e.g. 600mg" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </td>
+                                <td class="py-2 px-3">
+                                    <input type="text" name="time[]" placeholder="e.g. 1-0-1 or 8:00 AM" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </td>
+                                <td class="py-2 px-3">
+                                    <input type="text" name="period[]" placeholder="e.g. 2 month / 5 days" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </td>
+                                <td class="py-2 px-3">
+                                    <input type="text" list="categoryList" name="usage[]" placeholder="e.g. Fever / Leg Pain" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                                </td>
+                                <td class="py-2 px-3 text-center">
+                                    <button type="button" onclick="removeRow(this)" class="text-slate-400 hover:text-rose-600 transition-colors">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <datalist id="categoryList">
+                    {% for cat in categories %}
+                    <option value="{{ cat.name }}">
+                    {% endfor %}
+                </datalist>
+            </div>
+
+            <!-- Submit Button (All Checked) -->
+            <div class="pt-4 flex justify-end">
+                <button type="submit" class="inline-flex items-center gap-2 px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-md shadow-blue-200 transition-all text-sm active:scale-[0.98]">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    All Checked & Save
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Customer History Log -->
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900 tracking-tight flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-slate-500"></i>
+                Patient / Customer History
+            </h3>
+            <a href="{% url 'pharmacy_history' %}" class="text-xs font-semibold text-blue-600 hover:underline">View Full Log &rarr;</a>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase">
+                        <th class="py-3 px-4">#</th>
+                        <th class="py-3 px-4">Phone No</th>
+                        <th class="py-3 px-4">Patient Name</th>
+                        <th class="py-3 px-4">Consultant</th>
+                        <th class="py-3 px-4">Date</th>
+                        <th class="py-3 px-4">Time</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for log in recent_history %}
+                    <tr class="hover:bg-slate-50/50 transition-colors">
+                        <td class="py-3 px-4 text-slate-400 font-medium text-xs">{{ forloop.counter }}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-900">{{ log.patient.phone }}</td>
+                        <td class="py-3 px-4 text-slate-600">{{ log.patient.full_name }}</td>
+                        <td class="py-3 px-4 text-slate-600">{{ log.doctor.name|default:"-" }}</td>
+                        <td class="py-3 px-4 text-slate-600">{{ log.dispensed_at|date:"d-M-Y" }}</td>
+                        <td class="py-3 px-4 text-slate-600">{{ log.dispensed_at|time:"h:i A" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="py-8 text-center text-xs text-slate-400">
+                            No prescriptions dispensed today yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const phoneInput = document.getElementById('patientPhone');
+    const nameInput = document.getElementById('patientName');
+    const lookupStatus = document.getElementById('lookupStatus');
+
+    phoneInput.addEventListener('input', function() {
+        const phone = this.value.trim();
+        if (phone.length >= 7) {
+            fetch(`{% url 'ajax_patient_lookup' %}?phone=${encodeURIComponent(phone)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.exists) {
+                        nameInput.value = data.name;
+                        lookupStatus.innerText = `✓ Existing patient: ${data.name}`;
+                    } else {
+                        lookupStatus.innerText = '';
+                    }
+                })
+                .catch(() => { lookupStatus.innerText = ''; });
+        } else {
+            lookupStatus.innerText = '';
+        }
+    });
+
+    function reindexRows() {
+        const rows = document.querySelectorAll('#medicineTableBody tr');
+        rows.forEach((row, index) => {
+            row.querySelector('.row-idx').innerText = index + 1;
+        });
+        lucide.createIcons();
+    }
+
+    function addRow() {
+        const tbody = document.getElementById('medicineTableBody');
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/50 transition-colors';
+        tr.innerHTML = `
+            <td class="py-3 px-4 text-center font-semibold text-slate-500 row-idx">1</td>
+            <td class="py-2 px-3">
+                <input type="text" name="medicine_name[]" required placeholder="e.g. Paracetamol" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </td>
+            <td class="py-2 px-3">
+                <input type="text" name="quantity[]" placeholder="e.g. 600mg" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </td>
+            <td class="py-2 px-3">
+                <input type="text" name="time[]" placeholder="e.g. 1-0-1 or 8:00 AM" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </td>
+            <td class="py-2 px-3">
+                <input type="text" name="period[]" placeholder="e.g. 2 month / 5 days" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </td>
+            <td class="py-2 px-3">
+                <input type="text" list="categoryList" name="usage[]" placeholder="e.g. Fever / Leg Pain" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </td>
+            <td class="py-2 px-3 text-center">
+                <button type="button" onclick="removeRow(this)" class="text-slate-400 hover:text-rose-600 transition-colors">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        reindexRows();
+    }
+
+    function removeRow(btn) {
+        const rows = document.querySelectorAll('#medicineTableBody tr');
+        if (rows.length > 1) {
+            btn.closest('tr').remove();
+            reindexRows();
+        } else {
+            alert("At least one medicine row is required.");
+        }
+    }
+</script>
+{% endblock %}

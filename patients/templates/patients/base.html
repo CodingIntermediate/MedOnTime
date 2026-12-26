@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MedOnT Patient Portal{% endblock %}</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="h-full flex antialiased text-slate-800">
+
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-slate-200 flex flex-col justify-between shrink-0 select-none">
+        <div>
+            <!-- Brand Logo -->
+            <div class="h-16 flex items-center px-6 gap-3 border-b border-slate-100">
+                <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shadow-blue-200">
+                    +
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg tracking-tight text-slate-900">MedOnT</h1>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Patient</span>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-4 space-y-1">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Main Menu</div>
+                
+                <a href="{% url 'dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'dashboard' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    Dashboard
+                </a>
+
+                <a href="{% url 'category_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'category_list' or request.resolver_match.url_name == 'category_details' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i data-lucide="layout-grid" class="w-4 h-4"></i>
+                    Categories
+                </a>
+
+                <a href="{% url 'medicine_history' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'medicine_history' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i data-lucide="clock-3" class="w-4 h-4"></i>
+                    Medicine History
+                </a>
+
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 pt-6 mb-2">Account</div>
+
+                <a href="{% url 'patient_profile' %}" class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors {% if request.resolver_match.url_name == 'patient_profile' %}bg-blue-50 text-blue-700 font-semibold{% else %}text-slate-600 hover:bg-slate-50 hover:text-slate-900{% endif %}">
+                    <i data-lucide="user" class="w-4 h-4"></i>
+                    My Profile
+                </a>
+            </nav>
+        </div>
+
+        <!-- Footer / Logout -->
+        <div class="p-4 border-t border-slate-100">
+            <div class="px-3 py-2 mb-2">
+                <p class="text-xs font-semibold text-slate-900">MedOnT Patient Portal</p>
+                <p class="text-[11px] text-slate-400">Your health companion</p>
+            </div>
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-lg transition-colors text-left">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+        {% if user.is_authenticated %}
+        <!-- Top Bar -->
+        <header class="h-16 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between shrink-0">
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600">Patient Portal</span>
+                <h3 class="text-sm font-bold text-slate-900 tracking-tight">Welcome back, {{ user.patientprofile.full_name|default:user.username }}</h3>
+            </div>
+            <a href="{% url 'patient_profile' %}" class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center border border-blue-200 shadow-sm hover:ring-2 hover:ring-blue-400 transition-all">
+                {{ user.username|first|upper }}
+            </a>
+        </header>
+        {% endif %}
+
+        <!-- Flash Messages -->
+        {% if messages %}
+        <div class="px-8 pt-6 max-w-7xl mx-auto w-full">
+            {% for message in messages %}
+            <div class="px-4 py-3 rounded-xl border text-xs font-medium flex items-center justify-between {% if message.tags == 'error' %}bg-rose-50 border-rose-200 text-rose-800{% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
+                <span>{{ message }}</span>
+                <button type="button" onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">✕</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page Body -->
+        <div class="p-8 max-w-7xl mx-auto w-full">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script>lucide.createIcons();</script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

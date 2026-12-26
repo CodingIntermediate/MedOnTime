@@ -1,0 +1,49 @@
+{% extends 'pharmacy/base.html' %}
+{% block title %}Patient History Log - MedOnT{% endblock %}
+
+{% block content %}
+<div class="p-8 max-w-7xl mx-auto w-full space-y-6">
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Dispense History</h1>
+            <p class="text-sm text-slate-500 mt-0.5">Full customer prescription log recorded by {{ pharmacy.store_name }}</p>
+        </div>
+        <a href="{% url 'pharmacy_dispense' %}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-xl text-xs font-semibold hover:bg-blue-700 shadow-sm transition-all">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> New Prescription
+        </a>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full text-left text-sm border-collapse">
+            <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase">
+                    <th class="py-3.5 px-6">#</th>
+                    <th class="py-3.5 px-6">Patient Mobile</th>
+                    <th class="py-3.5 px-6">Patient Name</th>
+                    <th class="py-3.5 px-6">Consultant</th>
+                    <th class="py-3.5 px-6">Date</th>
+                    <th class="py-3.5 px-6">Time</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for item in history %}
+                <tr class="hover:bg-slate-50/50 transition-colors">
+                    <td class="py-3.5 px-6 text-slate-400 font-medium text-xs">{{ forloop.counter }}</td>
+                    <td class="py-3.5 px-6 font-semibold text-slate-900">{{ item.patient.phone }}</td>
+                    <td class="py-3.5 px-6 text-slate-700">{{ item.patient.full_name }}</td>
+                    <td class="py-3.5 px-6 text-slate-600">{{ item.doctor.name|default:"-" }}</td>
+                    <td class="py-3.5 px-6 text-slate-600">{{ item.dispensed_at|date:"d-M-Y" }}</td>
+                    <td class="py-3.5 px-6 text-slate-600">{{ item.dispensed_at|time:"h:i A" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="py-12 text-center text-slate-400 text-sm">
+                        No dispensing history recorded yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
