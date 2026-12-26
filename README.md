@@ -1,4 +1,4 @@
-# 💊 MedOnT — Medicine Tracking & Pharmacy Desk
+# 💊 MedOnTime — Medicine Tracking & Pharmacy Desk
 
 > **Make the next dose easier to remember.** MedOnT brings a patient’s medicine schedule and a pharmacy’s dispensing workflow into one simple local web app.
 
